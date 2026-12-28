@@ -1,0 +1,256 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detector AI — Photo, Deepfake, AI-Edit &amp; Screenshot Forensics</title>
+  <link rel="stylesheet" href="avi.css?v=5">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="ambient-grid"></div>
+
+  <!-- Sticky Editorial Header -->
+  <header class="navbar-wrapper">
+    <nav class="navbar">
+      <a class="logo" href="#home">
+        <div class="logo-box-3d">
+          <span class="logo-mark">D</span>
+        </div>
+        <span class="logo-text">Detector <b>AI</b></span>
+        <span class="logo-tag">MEDIA LAB</span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-links" id="navLinks">
+        <a class="active" href="#home">Forensic Studio</a>
+        <a href="#how-to-use">Methodology</a>
+        <a href="#explore">Capabilities</a>
+        <a href="#help">Mass Media Ethics</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="home">
+
+    <!-- Editorial Hero & Upload Stage -->
+    <section class="hero">
+      <div class="hero-content reveal-item" style="--d: 0ms;">
+        <div class="badge-3d">
+          <span class="pulse-core"></span>
+          <span>Humanities in Mass Media · Visual Verification</span>
+        </div>
+        <h1>Authenticate <em>Real Photos</em>, Deepfakes &amp; <strong>Screenshots.</strong></h1>
+        <p>
+          A photo-only multi-model forensic workbench. Accurately verify full AI-generated images,
+          facial deepfakes &amp; face-swaps, AI-added people or localized edits, and digital screenshots.
+        </p>
+
+        <div class="hero-stats">
+          <div class="stat-pill">
+            <b>Role-Separated</b>
+            <span>wiltodelta ONNX · SigLIP2 · Swin · Dual-ViT Face · TinyMLP</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-pill">
+            <b>Face &amp; Zone Scan</b>
+            <span>Deepfake &amp; Added Person</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-pill">
+            <b>Screenshot + Ghost</b>
+            <span>UI Capture &amp; Clone Audit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Drop Zone -->
+      <div class="upload-stage reveal-item" style="--d: 90ms;">
+        <div class="card-3d-wrapper" id="cardContainer">
+
+          <div class="upload-card-3d" id="dropZone">
+            <div class="icon-3d-sphere">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+
+            <h2 id="uploadTitle">Upload photo for AI, Face-Swap &amp; Screenshot scan</h2>
+            <p id="uploadSubtitle">Photos only: checks real vs AI, face-swaps, AI-added people/edits, clones, and screenshots with detailed proof.</p>
+
+            <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" style="display: none;">
+
+            <label for="fileInput" class="btn-3d" id="uploadBtn">
+              <span>Select Image File</span>
+              <div class="btn-arrow-3d">→</div>
+            </label>
+
+            <span class="format-tag">STATIC IMAGES ONLY · JPG · PNG · WEBP</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Cockpit Result Section -->
+    <section class="result-section hidden" id="resultSection">
+      <div class="cockpit-header">
+        <div>
+          <div class="section-label">FORENSIC VERIFICATION REPORT</div>
+          <h2 class="cockpit-title">Evidence Analysis &amp; Telemetry</h2>
+        </div>
+        <div class="case-badge mono" id="caseHashBadge">SHA-256: PENDING</div>
+      </div>
+
+      <!-- Top KPI Summary Strip -->
+      <div class="kpi-strip" id="kpiStrip"></div>
+
+      <!-- Split-Pane Forensic Workspace -->
+      <div class="result-card-3d">
+        <div class="preview-stage">
+          <div class="preview-wrapper">
+            <div class="preview-toolbar">
+              <span class="pane-label">EVIDENCE VIEWPORT</span>
+              <div class="preview-toggle-bar hidden" id="previewToggleBar">
+                <button type="button" class="preview-tab active" id="showOriginalBtn">Original</button>
+                <button type="button" class="preview-tab" id="showHeatmapBtn">Forensic Heatmap</button>
+              </div>
+            </div>
+            <div class="preview-glass-box">
+              <img id="previewImage" alt="Uploaded forensic preview">
+              <div class="scan-overlay hidden" id="scanOverlay" aria-hidden="true">
+                <div class="scan-grid-fx"></div>
+                <div class="scan-laser-beam"></div>
+                <span class="scan-badge-live mono">SCANNING MATRIX</span>
+              </div>
+            </div>
+            <p class="heatmap-caption hidden" id="heatmapCaption">
+              Red/amber regions indicate localized compression (ELA), noise-floor, or AI patch anomalies.
+            </p>
+            <div class="evidence-meta-strip mono" id="evidenceMetaStrip"></div>
+          </div>
+        </div>
+
+        <div class="result-info" id="resultContainer">
+          <span class="status-pill">READY</span>
+          <h2>Awaiting Evidence</h2>
+          <p class="placeholder-text">Upload a photo to generate a multi-model forensic &amp; deepfake report.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Forensic Capabilities Grid -->
+    <section class="marquee-section" id="explore">
+      <div class="section-heading reveal-item" style="--d: 0ms;">
+        <div>
+          <div class="section-label">CORE DETECTION COVERAGE</div>
+          <h2>Designed for newsrooms,<br><em>built for media literacy.</em></h2>
+        </div>
+        <p>Four forensic layers working together to eliminate blind spots and false positives.</p>
+      </div>
+
+      <div class="capability-grid">
+        <article class="cap-card reveal-item" style="--d: 0ms;">
+          <div class="cap-top">
+            <span class="cap-tag tag-real">LAYER 01</span>
+            <span class="mono cap-code">ENSEMBLE</span>
+          </div>
+          <h3>Multi-Model AI vs. Real</h3>
+          <p>Combines wiltodelta ONNX v11 (10-provider attribution + 24×24 patch heatmap), SigLIP2, and Swin with disagreement-aware scoring so conflicting signals route honestly to Review Needed.</p>
+        </article>
+
+        <article class="cap-card reveal-item" style="--d: 80ms;">
+          <div class="cap-top">
+            <span class="cap-tag tag-warn">LAYER 02</span>
+            <span class="mono cap-code">DEEPFAKE</span>
+          </div>
+          <h3>Face-Swap &amp; Human Edit</h3>
+          <p>Runs a dedicated Deepfake ViT detector on detected face crops alongside overlapping multi-crop splicing scans across left, center, and right zones.</p>
+        </article>
+
+        <article class="cap-card reveal-item" style="--d: 160ms;">
+          <div class="cap-top">
+            <span class="cap-tag tag-ai">LAYER 03</span>
+            <span class="mono cap-code">GHOST + CLONE</span>
+          </div>
+          <h3>JPEG Ghost &amp; Copy-Move</h3>
+          <p>Detects re-saved pasted boxes via multi-quality JPEG Ghost curves, 8×8 block boundaries, and block-matching clone/copy-move edits.</p>
+        </article>
+
+        <article class="cap-card reveal-item" style="--d: 240ms;">
+          <div class="cap-top">
+            <span class="cap-tag tag-screenshot">LAYER 04</span>
+            <span class="mono cap-code">SCREENSHOT</span>
+          </div>
+          <h3>Screenshot &amp; C2PA Check</h3>
+          <p>Detects phone, desktop, and app screenshots via UI edges, flat surfaces, device dimensions, and status bars alongside C2PA provenance.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Methodology Steps -->
+    <section class="steps-section" id="how-to-use">
+      <div class="reveal-item" style="--d: 0ms;">
+        <div class="section-label">FORENSIC PIPELINE</div>
+        <h2>Transparent methodology.<br><em>Zero black-box guesswork.</em></h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card-3d reveal-item" style="--d: 0ms;">
+          <div class="step-badge-3d">01</div>
+          <h3>Upload Photo</h3>
+          <p>Drop any static JPG, PNG, or WEBP photograph (portraits, group shots, or social media forwards).</p>
+        </div>
+        <div class="step-card-3d reveal-item" style="--d: 80ms;">
+          <div class="step-badge-3d">02</div>
+          <h3>Ensemble Scan</h3>
+          <p>Runs SigLIP2, SDXL Swin, and Deepfake ViT across full-frame, overlapping regions, and detected faces.</p>
+        </div>
+        <div class="step-card-3d reveal-item" style="--d: 160ms;">
+          <div class="step-badge-3d">03</div>
+          <h3>Heatmap Localization</h3>
+          <p>Overlays anomalous pixel blocks so reviewers visually inspect where tampering occurred.</p>
+        </div>
+        <div class="step-card-3d reveal-item" style="--d: 240ms;">
+          <div class="step-badge-3d">04</div>
+          <h3>Editorial Verdict</h3>
+          <p>Presents a 4-tier verdict—including an honest Uncertain zone—with Mass Media guidance.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Humanities & Mass Media Ethics Banner -->
+    <section class="info-section" id="help">
+      <div class="info-banner-3d reveal-item" style="--d: 60ms;">
+        <div>
+          <div class="section-label">HUMANITIES IN MASS MEDIA</div>
+          <h3>Journalistic Responsibility &amp; Verification Standard</h3>
+          <p>
+            Visual misinformation spreads faster than corrections. Automated forensic probabilities should always be
+            paired with primary source confirmation, reverse image search, and editorial review before breaking news publication.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-wrap">
+      <span>© 2026 Detector AI · Humanities in Mass Media Research Project</span>
+      <span class="mono">Multi-Model Ensemble · Deepfake ViT · C2PA + Ghost/Clone</span>
+    </div>
+  </footer>
+
+  <script src="config.js?v=1"></script>
+  <script src="avi.js?v=10"></script>
+</body>
+</html>

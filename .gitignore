@@ -1,0 +1,25 @@
+# Python virtual environment & caches
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Local datasets & generated feature caches (too large for GitHub/Spaces)
+datasets/
+*.npz
+Emperor_Short/
+
+# Superseded local model checkpoint (runtime uses fusion_meta.pt)
+backend/calibrated_detector.pt
+!backend/fusion_meta.pt
+
+# Environment & secrets
+.env
+*.env
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

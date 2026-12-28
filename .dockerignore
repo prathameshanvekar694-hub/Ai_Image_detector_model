@@ -1,0 +1,13 @@
+venv/
+datasets/
+Emperor_Short/
+**/__pycache__/
+*.pyc
+*.npz
+*.json
+!frontend/*.json
+backend/train*.py
+backend/download*.py
+backend/dataset*.py
+backend/calibrated_detector.pt
+.git/
