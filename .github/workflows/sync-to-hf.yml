@@ -20,9 +20,36 @@ jobs:
           HF_USERNAME: ${{ secrets.HF_USERNAME }}
           HF_SPACE_NAME: ${{ secrets.HF_SPACE_NAME }}
         run: |
-          if [ -z "$HF_TOKEN" ] || [ -z "$HF_USERNAME" ] || [ -z "$HF_SPACE_NAME" ]; then
-            echo "Missing HF_TOKEN, HF_USERNAME, or HF_SPACE_NAME repository secret."
+          # Trim accidental leading/trailing whitespace or CR/LF
+          TOKEN="$(printf '%s' "$HF_TOKEN" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          USER_VAL="$(printf '%s' "$HF_USERNAME" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          SPACE_VAL="$(printf '%s' "$HF_SPACE_NAME" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+
+          ERR=0
+          if [ -z "$TOKEN" ]; then echo "ERROR: HF_TOKEN is empty."; ERR=1; fi
+          case "$TOKEN" in
+            hf_*) ;;
+            *) echo "ERROR: HF_TOKEN must start with 'hf_' (use a Hugging Face Write Access Token)."; ERR=1 ;;
+          esac
+          case "$TOKEN" in
+            *[[:space:]]*) echo "ERROR: HF_TOKEN contains spaces."; ERR=1 ;;
+          esac
+
+          if [ -z "$USER_VAL" ]; then echo "ERROR: HF_USERNAME is empty."; ERR=1; fi
+          case "$USER_VAL" in
+            */*|*\ *|*:*) echo "ERROR: HF_USERNAME must be only your bare username (no spaces, slashes, or URL)."; ERR=1 ;;
+          esac
+
+          if [ -z "$SPACE_VAL" ]; then echo "ERROR: HF_SPACE_NAME is empty."; ERR=1; fi
+          case "$SPACE_VAL" in
+            */*|*\ *|*:*) echo "ERROR: HF_SPACE_NAME must be only the Space slug (e.g. detector-ai, no spaces/URL)."; ERR=1 ;;
+          esac
+
+          if [ "$ERR" -ne 0 ]; then
             exit 1
           fi
-          git remote add hf "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_USERNAME}/${HF_SPACE_NAME}" 2>/dev/null || git remote set-url hf "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_USERNAME}/${HF_SPACE_NAME}"
-          git push --force hf HEAD:main
+
+          # Also ensure URL-safe push via extraheader so special chars never break URL parsing
+          AUTH_B64="$(printf 'user:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.https://huggingface.co/.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
+              push --force "https://huggingface.co/spaces/${USER_VAL}/${SPACE_VAL}" HEAD:main
