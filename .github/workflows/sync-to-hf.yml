@@ -11,45 +11,54 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Push to Hugging Face Space
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install huggingface_hub
+        run: pip install --quiet huggingface_hub
+
+      - name: Upload to Hugging Face Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_USERNAME: ${{ secrets.HF_USERNAME }}
           HF_SPACE_NAME: ${{ secrets.HF_SPACE_NAME }}
         run: |
-          # Trim accidental leading/trailing whitespace or CR/LF
-          TOKEN="$(printf '%s' "$HF_TOKEN" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
-          USER_VAL="$(printf '%s' "$HF_USERNAME" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
-          SPACE_VAL="$(printf '%s' "$HF_SPACE_NAME" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          python - <<'PY'
+          import os, sys
+          from huggingface_hub import HfApi
 
-          ERR=0
-          if [ -z "$TOKEN" ]; then echo "ERROR: HF_TOKEN is empty."; ERR=1; fi
-          case "$TOKEN" in
-            hf_*) ;;
-            *) echo "ERROR: HF_TOKEN must start with 'hf_' (use a Hugging Face Write Access Token)."; ERR=1 ;;
-          esac
-          case "$TOKEN" in
-            *[[:space:]]*) echo "ERROR: HF_TOKEN contains spaces."; ERR=1 ;;
-          esac
+          token = os.environ["HF_TOKEN"].strip()
+          user = os.environ["HF_USERNAME"].strip()
+          space = os.environ["HF_SPACE_NAME"].strip()
+          repo_id = f"{user}/{space}"
 
-          if [ -z "$USER_VAL" ]; then echo "ERROR: HF_USERNAME is empty."; ERR=1; fi
-          case "$USER_VAL" in
-            */*|*\ *|*:*) echo "ERROR: HF_USERNAME must be only your bare username (no spaces, slashes, or URL)."; ERR=1 ;;
-          esac
+          api = HfApi(token=token)
+          try:
+              info = api.whoami()
+              print(f"HF Auth OK: user={info.get('name')} | role={info.get('auth', {}).get('accessToken', {}).get('role')}")
+          except Exception as e:
+              print(f"ERROR: HF_TOKEN failed authentication: {e}")
+              sys.exit(1)
 
-          if [ -z "$SPACE_VAL" ]; then echo "ERROR: HF_SPACE_NAME is empty."; ERR=1; fi
-          case "$SPACE_VAL" in
-            */*|*\ *|*:*) echo "ERROR: HF_SPACE_NAME must be only the Space slug (e.g. detector-ai, no spaces/URL)."; ERR=1 ;;
-          esac
+          try:
+              sp = api.space_info(repo_id)
+              print(f"Space found: {sp.id} | sdk={sp.sdk} | private={sp.private}")
+          except Exception as e:
+              print(f"Space lookup warning ({repo_id}): {e}")
 
-          if [ "$ERR" -ne 0 ]; then
-            exit 1
-          fi
-
-          # Also ensure URL-safe push via extraheader so special chars never break URL parsing
-          AUTH_B64="$(printf 'user:%s' "$TOKEN" | base64 -w0)"
-          git -c "http.https://huggingface.co/.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
-              push --force "https://huggingface.co/spaces/${USER_VAL}/${SPACE_VAL}" HEAD:main
+          try:
+              api.upload_folder(
+                  repo_id=repo_id,
+                  repo_type="space",
+                  folder_path=".",
+                  ignore_patterns=[".git*", ".github*", ".github/**"],
+                  commit_message="Sync Detector AI from GitHub",
+              )
+              print(f"SUCCESS! Uploaded to https://huggingface.co/spaces/{repo_id}")
+          except Exception as e:
+              print(f"ERROR during upload_folder: {e}")
+              sys.exit(1)
+          PY
